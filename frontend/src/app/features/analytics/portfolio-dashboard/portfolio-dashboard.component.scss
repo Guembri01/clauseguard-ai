@@ -1,0 +1,22 @@
+:host {
+  display: block;
+}
+
+svg text {
+  font-family: inherit;
+  font-size: 11px;
+  fill: #6b7280;
+}
+
+svg .domain,
+svg .tick line {
+  stroke: #e5e7eb;
+}
+
+svg .bar {
+  transition: opacity 0.15s ease;
+
+  &:hover {
+    opacity: 0.8;
+  }
+}

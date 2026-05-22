@@ -1,0 +1,309 @@
+<div class="p-6 max-w-7xl mx-auto" *ngIf="user$ | async as user">
+  <!-- Header -->
+  <div class="mb-6">
+    <h1 style="color:var(--cg-text-1);">Settings</h1>
+    <p class="text-sm mt-1" style="color:var(--cg-text-3);">
+      Manage your profile, security, team, and preferences.
+    </p>
+  </div>
+
+  <div class="grid lg:grid-cols-[240px_1fr] gap-6">
+    <!-- Vertical tabs -->
+    <aside class="cg-card" style="padding:0.5rem;height:fit-content;">
+      <button *ngFor="let t of tabs"
+              (click)="active = t.id"
+              class="flex items-center gap-3 w-full px-3 py-2.5 rounded-lg text-sm font-medium transition-colors text-left"
+              [style.background]="active === t.id ? 'var(--cg-surface-3)' : 'transparent'"
+              [style.color]="active === t.id ? 'var(--cg-text-1)' : 'var(--cg-text-3)'"
+              style="border:none;cursor:pointer;">
+        <mat-icon style="font-size:18px;width:18px;height:18px;line-height:18px;"
+                  [style.color]="active === t.id ? 'var(--cg-primary-2)' : 'var(--cg-text-3)'">
+          {{ t.icon }}
+        </mat-icon>
+        {{ t.label }}
+      </button>
+    </aside>
+
+    <!-- Panel -->
+    <section class="space-y-4">
+      <!-- ── Profile ─────────────────────────────────────────────────── -->
+      <div *ngIf="active === 'profile'" class="space-y-4">
+        <div class="cg-card">
+          <h3 style="color:var(--cg-text-1);margin-bottom:1rem;">Profile</h3>
+          <div class="flex items-center gap-4 mb-6">
+            <div class="w-16 h-16 rounded-2xl flex items-center justify-center font-bold text-xl text-white"
+                 style="background:var(--cg-grad-hero);box-shadow:var(--cg-glow-primary);">
+              {{ (user.full_name || user.email || '?').charAt(0).toUpperCase() }}
+            </div>
+            <div>
+              <p class="font-semibold" style="color:var(--cg-text-1);">{{ user.full_name || 'Unnamed user' }}</p>
+              <p class="text-sm" style="color:var(--cg-text-3);">{{ user.email }}</p>
+              <button class="mt-2 text-xs font-semibold"
+                      style="color:var(--cg-primary-2);background:transparent;border:none;cursor:pointer;">
+                Upload avatar
+              </button>
+            </div>
+          </div>
+
+          <div class="grid sm:grid-cols-2 gap-4">
+            <div>
+              <label class="text-xs font-semibold uppercase tracking-wider mb-1.5 block"
+                     style="color:var(--cg-text-mute);">Full name</label>
+              <input type="text" [value]="user.full_name || ''"
+                     class="w-full rounded-lg px-3 py-2 text-sm"
+                     style="background:var(--cg-surface-2);border:1px solid var(--cg-border);color:var(--cg-text-1);" />
+            </div>
+            <div>
+              <label class="text-xs font-semibold uppercase tracking-wider mb-1.5 block"
+                     style="color:var(--cg-text-mute);">Email</label>
+              <input type="email" [value]="user.email" readonly
+                     class="w-full rounded-lg px-3 py-2 text-sm"
+                     style="background:var(--cg-surface-2);border:1px solid var(--cg-border);color:var(--cg-text-2);" />
+            </div>
+            <div>
+              <label class="text-xs font-semibold uppercase tracking-wider mb-1.5 block"
+                     style="color:var(--cg-text-mute);">Role</label>
+              <input type="text" [value]="user.role" readonly
+                     class="w-full rounded-lg px-3 py-2 text-sm"
+                     style="background:var(--cg-surface-2);border:1px solid var(--cg-border);color:var(--cg-text-2);" />
+            </div>
+            <div>
+              <label class="text-xs font-semibold uppercase tracking-wider mb-1.5 block"
+                     style="color:var(--cg-text-mute);">Organisation</label>
+              <input type="text" value="ClauseGuard Demo Corp" readonly
+                     class="w-full rounded-lg px-3 py-2 text-sm"
+                     style="background:var(--cg-surface-2);border:1px solid var(--cg-border);color:var(--cg-text-2);" />
+            </div>
+          </div>
+          <div class="mt-5 flex gap-2 justify-end">
+            <button class="px-4 py-2 rounded-full text-sm font-semibold"
+                    style="background:transparent;color:var(--cg-text-2);border:1px solid var(--cg-border-strong);cursor:pointer;">
+              Cancel
+            </button>
+            <button class="px-4 py-2 rounded-full text-sm font-semibold"
+                    style="background:var(--cg-primary);color:#fff;border:none;cursor:pointer;">
+              Save changes
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── Security ────────────────────────────────────────────────── -->
+      <div *ngIf="active === 'security'" class="space-y-4">
+        <div class="cg-card">
+          <h3 style="color:var(--cg-text-1);margin-bottom:1rem;">Password</h3>
+          <div class="grid sm:grid-cols-2 gap-4">
+            <div>
+              <label class="text-xs font-semibold uppercase tracking-wider mb-1.5 block"
+                     style="color:var(--cg-text-mute);">Current password</label>
+              <input type="password" placeholder="••••••••"
+                     class="w-full rounded-lg px-3 py-2 text-sm"
+                     style="background:var(--cg-surface-2);border:1px solid var(--cg-border);color:var(--cg-text-1);" />
+            </div>
+            <div>
+              <label class="text-xs font-semibold uppercase tracking-wider mb-1.5 block"
+                     style="color:var(--cg-text-mute);">New password</label>
+              <input type="password" placeholder="••••••••"
+                     class="w-full rounded-lg px-3 py-2 text-sm"
+                     style="background:var(--cg-surface-2);border:1px solid var(--cg-border);color:var(--cg-text-1);" />
+            </div>
+          </div>
+        </div>
+
+        <div class="cg-card">
+          <div class="flex items-start justify-between gap-4">
+            <div>
+              <h3 style="color:var(--cg-text-1);margin:0;">Two-factor authentication</h3>
+              <p class="text-sm mt-1" style="color:var(--cg-text-3);">
+                TOTP via authenticator app · Enabled
+              </p>
+            </div>
+            <span class="text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full"
+                  style="background:var(--cg-low-soft);color:var(--cg-low);border:1px solid rgba(52,211,153,0.3);box-shadow:var(--cg-glow-success);">
+              Active
+            </span>
+          </div>
+          <div class="flex gap-2 mt-4">
+            <button class="px-4 py-2 rounded-full text-sm font-semibold"
+                    style="background:transparent;color:var(--cg-text-2);border:1px solid var(--cg-border-strong);cursor:pointer;">
+              Show backup codes
+            </button>
+            <button class="px-4 py-2 rounded-full text-sm font-semibold"
+                    style="background:transparent;color:var(--cg-critical);border:1px solid rgba(244,63,94,0.4);cursor:pointer;">
+              Disable MFA
+            </button>
+          </div>
+        </div>
+
+        <div class="cg-card">
+          <h3 style="color:var(--cg-text-1);margin-bottom:0.5rem;">Active sessions</h3>
+          <p class="text-sm mb-4" style="color:var(--cg-text-3);">Devices currently signed in to your account.</p>
+          <div class="space-y-2">
+            <div class="flex items-center gap-3 p-3 rounded-lg"
+                 style="background:var(--cg-surface-2);border:1px solid var(--cg-border);">
+              <mat-icon style="color:var(--cg-primary-2);">laptop_mac</mat-icon>
+              <div class="flex-1">
+                <p class="text-sm font-semibold" style="color:var(--cg-text-1);">macOS · Chrome 127</p>
+                <p class="text-xs" style="color:var(--cg-text-3);">Paris, France · Current session</p>
+              </div>
+              <span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded-full"
+                    style="background:var(--cg-accent-soft);color:var(--cg-accent-2);">This device</span>
+            </div>
+            <div class="flex items-center gap-3 p-3 rounded-lg"
+                 style="background:var(--cg-surface-2);border:1px solid var(--cg-border);">
+              <mat-icon style="color:var(--cg-text-3);">phone_iphone</mat-icon>
+              <div class="flex-1">
+                <p class="text-sm font-semibold" style="color:var(--cg-text-1);">iOS · Mobile Safari</p>
+                <p class="text-xs" style="color:var(--cg-text-3);">Lyon, France · Active 2 days ago</p>
+              </div>
+              <button class="text-xs font-semibold"
+                      style="color:var(--cg-critical);background:transparent;border:none;cursor:pointer;">
+                Revoke
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── Team ────────────────────────────────────────────────────── -->
+      <div *ngIf="active === 'team'" class="space-y-4">
+        <div class="cg-card">
+          <div class="flex items-center justify-between mb-4">
+            <div>
+              <h3 style="color:var(--cg-text-1);margin:0;">Team members</h3>
+              <p class="text-sm mt-1" style="color:var(--cg-text-3);">{{ team.length }} members in your organisation.</p>
+            </div>
+            <button class="px-4 py-2 rounded-full text-sm font-semibold"
+                    style="background:var(--cg-primary);color:#fff;border:none;cursor:pointer;">
+              + Invite member
+            </button>
+          </div>
+          <div class="space-y-2">
+            <div *ngFor="let m of team"
+                 class="flex items-center gap-3 p-3 rounded-lg"
+                 style="background:var(--cg-surface-2);border:1px solid var(--cg-border);">
+              <div class="w-9 h-9 rounded-lg flex items-center justify-center font-semibold text-sm text-white"
+                   style="background:var(--cg-grad-hero);">
+                {{ m.initial }}
+              </div>
+              <div class="flex-1">
+                <p class="text-sm font-semibold" style="color:var(--cg-text-1);">{{ m.name }}</p>
+                <p class="text-xs" style="color:var(--cg-text-3);">{{ m.email }}</p>
+              </div>
+              <span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded"
+                    style="background:var(--cg-primary-soft);color:var(--cg-primary-2);">
+                {{ m.role }}
+              </span>
+              <span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded"
+                    [style.background]="m.status === 'Active' ? 'var(--cg-low-soft)' : 'var(--cg-medium-soft)'"
+                    [style.color]="m.status === 'Active' ? 'var(--cg-low)' : 'var(--cg-medium)'">
+                {{ m.status }}
+              </span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── Preferences ─────────────────────────────────────────────── -->
+      <div *ngIf="active === 'prefs'" class="space-y-4">
+        <div class="cg-card">
+          <h3 style="color:var(--cg-text-1);margin-bottom:1rem;">Appearance</h3>
+          <div class="space-y-3">
+            <div class="flex items-center justify-between">
+              <div>
+                <p class="font-semibold text-sm" style="color:var(--cg-text-1);">Theme</p>
+                <p class="text-xs" style="color:var(--cg-text-3);">Dark mode is recommended for AI-product workflows.</p>
+              </div>
+              <div class="flex gap-1 p-1 rounded-lg"
+                   style="background:var(--cg-surface-2);border:1px solid var(--cg-border);">
+                <button (click)="preferences.theme = 'light'"
+                        class="px-3 py-1.5 rounded-md text-xs font-semibold"
+                        [style.background]="preferences.theme === 'light' ? 'var(--cg-surface-3)' : 'transparent'"
+                        [style.color]="preferences.theme === 'light' ? 'var(--cg-text-1)' : 'var(--cg-text-3)'"
+                        style="border:none;cursor:pointer;">
+                  Light
+                </button>
+                <button (click)="preferences.theme = 'dark'"
+                        class="px-3 py-1.5 rounded-md text-xs font-semibold"
+                        [style.background]="preferences.theme === 'dark' ? 'var(--cg-primary-soft)' : 'transparent'"
+                        [style.color]="preferences.theme === 'dark' ? 'var(--cg-primary-2)' : 'var(--cg-text-3)'"
+                        style="border:none;cursor:pointer;">
+                  Dark
+                </button>
+                <button (click)="preferences.theme = 'system'"
+                        class="px-3 py-1.5 rounded-md text-xs font-semibold"
+                        [style.background]="preferences.theme === 'system' ? 'var(--cg-surface-3)' : 'transparent'"
+                        [style.color]="preferences.theme === 'system' ? 'var(--cg-text-1)' : 'var(--cg-text-3)'"
+                        style="border:none;cursor:pointer;">
+                  System
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="cg-card">
+          <h3 style="color:var(--cg-text-1);margin-bottom:1rem;">Notifications</h3>
+          <div class="space-y-3">
+            <label class="flex items-center justify-between cursor-pointer">
+              <div>
+                <p class="font-semibold text-sm" style="color:var(--cg-text-1);">Critical gaps</p>
+                <p class="text-xs" style="color:var(--cg-text-3);">In-app + email when a critical gap is detected.</p>
+              </div>
+              <input type="checkbox" [(ngModel)]="preferences.notifyCritical" class="cg-toggle" />
+            </label>
+            <label class="flex items-center justify-between cursor-pointer">
+              <div>
+                <p class="font-semibold text-sm" style="color:var(--cg-text-1);">Analysis complete</p>
+                <p class="text-xs" style="color:var(--cg-text-3);">When a contract finishes analysis.</p>
+              </div>
+              <input type="checkbox" [(ngModel)]="preferences.notifyAnalysisComplete" class="cg-toggle" />
+            </label>
+            <label class="flex items-center justify-between cursor-pointer">
+              <div>
+                <p class="font-semibold text-sm" style="color:var(--cg-text-1);">Weekly AI digest</p>
+                <p class="text-xs" style="color:var(--cg-text-3);">A Monday-morning brief of portfolio shifts.</p>
+              </div>
+              <input type="checkbox" [(ngModel)]="preferences.notifyWeeklyDigest" class="cg-toggle" />
+            </label>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── API Keys ────────────────────────────────────────────────── -->
+      <div *ngIf="active === 'api-keys'" class="space-y-4">
+        <div class="cg-card">
+          <div class="flex items-center justify-between mb-4">
+            <div>
+              <h3 style="color:var(--cg-text-1);margin:0;">API Keys</h3>
+              <p class="text-sm mt-1" style="color:var(--cg-text-3);">Use these to call the ClauseGuard REST API from your CI / integration.</p>
+            </div>
+            <button class="px-4 py-2 rounded-full text-sm font-semibold"
+                    style="background:var(--cg-primary);color:#fff;border:none;cursor:pointer;">
+              + Create key
+            </button>
+          </div>
+          <div class="space-y-2">
+            <div *ngFor="let k of apiKeys"
+                 class="flex items-center gap-4 p-3 rounded-lg"
+                 style="background:var(--cg-surface-2);border:1px solid var(--cg-border);">
+              <mat-icon style="color:var(--cg-primary-2);">vpn_key</mat-icon>
+              <div class="flex-1">
+                <p class="font-semibold text-sm" style="color:var(--cg-text-1);">{{ k.label }}</p>
+                <p class="text-xs font-mono" style="color:var(--cg-text-3);">{{ k.prefix }}</p>
+              </div>
+              <div class="text-right">
+                <p class="text-xs" style="color:var(--cg-text-3);">Last used</p>
+                <p class="text-sm" style="color:var(--cg-text-2);">{{ k.lastUsed }}</p>
+              </div>
+              <button class="text-xs font-semibold"
+                      style="color:var(--cg-critical);background:transparent;border:none;cursor:pointer;">
+                Revoke
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+</div>

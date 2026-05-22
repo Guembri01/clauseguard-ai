@@ -1,0 +1,220 @@
+<div class="flex h-screen overflow-hidden" style="background:var(--cg-bg);">
+
+  <!-- Mobile backdrop -->
+  <div
+    *ngIf="sidebarOpen"
+    class="fixed inset-0 z-20 sm:hidden"
+    style="background:rgba(0,0,0,0.6);backdrop-filter:blur(4px);"
+    (click)="sidebarOpen = false"
+  ></div>
+
+  <!-- ─── SIDEBAR ─────────────────────────────────────────────────────── -->
+  <aside
+    class="fixed sm:relative z-30 sm:z-auto flex-col w-64 flex shrink-0 h-full transition-transform duration-300"
+    style="background:var(--cg-bg-alt);border-right:1px solid var(--cg-border);"
+    [class.-translate-x-full]="!sidebarOpen"
+    [class.translate-x-0]="sidebarOpen"
+    [class.sm:translate-x-0]="true"
+  >
+    <!-- Logo -->
+    <div class="flex items-center gap-3 px-5 py-5"
+         style="border-bottom:1px solid var(--cg-border);">
+      <div class="w-10 h-10 rounded-xl flex items-center justify-center shrink-0"
+           style="background:var(--cg-grad-ai);box-shadow:var(--cg-glow-primary);">
+        <mat-icon style="font-size:20px;color:#fff;">shield</mat-icon>
+      </div>
+      <div class="min-w-0">
+        <p class="text-sm font-bold truncate" style="color:var(--cg-text-1);font-family:var(--cg-font-display);">
+          ClauseGuard
+        </p>
+        <p class="text-xs truncate" style="color:var(--cg-text-3);">
+          Contract Intelligence
+        </p>
+      </div>
+    </div>
+
+    <!-- User profile chip -->
+    <div class="px-3 pt-4 pb-2" *ngIf="user$ | async as user">
+      <div class="flex items-center gap-3 px-3 py-2.5 rounded-xl"
+           style="background:var(--cg-surface-1);border:1px solid var(--cg-border);">
+        <div class="w-9 h-9 rounded-lg flex items-center justify-center shrink-0 font-semibold text-sm text-white"
+             style="background:var(--cg-grad-hero);">
+          {{ initial(user) }}
+        </div>
+        <div class="flex-1 min-w-0">
+          <p class="text-sm font-semibold truncate" style="color:var(--cg-text-1);">
+            {{ user.full_name || user.email }}
+          </p>
+          <div class="flex items-center gap-1.5 mt-0.5">
+            <span class="text-[10px] px-1.5 py-0.5 rounded font-semibold uppercase tracking-wider"
+                  style="background:var(--cg-primary-soft);color:var(--cg-primary-2);">
+              {{ roleLabel(user.role) }}
+            </span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Navigation (sectioned) -->
+    <nav class="flex-1 px-3 py-3 space-y-5 overflow-y-auto">
+      <div *ngFor="let section of sections">
+        <p class="text-[10px] font-semibold tracking-[0.12em] uppercase px-3 mb-2"
+           style="color:var(--cg-text-mute);">
+          {{ section.title }}
+        </p>
+        <div class="space-y-0.5">
+          <a
+            *ngFor="let item of section.items"
+            [routerLink]="item.route"
+            (click)="sidebarOpen = false"
+            class="flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium transition-all cursor-pointer no-underline relative"
+            [style.background]="isActive(item.route) ? 'var(--cg-surface-3)' : 'transparent'"
+            [style.color]="isActive(item.route) ? 'var(--cg-text-1)' : 'var(--cg-text-3)'"
+            (mouseenter)="$any($event.target).style.background = isActive(item.route) ? 'var(--cg-surface-3)' : 'var(--cg-surface-1)'"
+            (mouseleave)="$any($event.target).style.background = isActive(item.route) ? 'var(--cg-surface-3)' : 'transparent'"
+          >
+            <!-- Active left bar -->
+            <span
+              *ngIf="isActive(item.route)"
+              class="absolute left-0 top-1.5 bottom-1.5 w-[3px] rounded-r-md"
+              style="background:var(--cg-primary);box-shadow:var(--cg-glow-primary);"
+            ></span>
+
+            <mat-icon
+              style="font-size:18px;width:18px;height:18px;line-height:18px;"
+              [style.color]="isActive(item.route) ? 'var(--cg-primary-2)' : 'var(--cg-text-3)'">
+              {{ item.icon }}
+            </mat-icon>
+            <span class="flex-1">{{ item.label }}</span>
+            <span *ngIf="item.badge"
+                  class="text-[10px] font-bold px-1.5 py-0.5 rounded"
+                  style="background:var(--cg-accent-soft);color:var(--cg-accent-2);">
+              {{ item.badge }}
+            </span>
+          </a>
+        </div>
+      </div>
+    </nav>
+
+    <!-- Footer: ⌘K hint + Sign Out -->
+    <div class="px-3 py-3" style="border-top:1px solid var(--cg-border);">
+      <div class="flex items-center justify-between px-3 py-2 rounded-lg mb-2"
+           style="background:var(--cg-surface-1);border:1px solid var(--cg-border);">
+        <span class="text-xs" style="color:var(--cg-text-3);">Quick search</span>
+        <kbd class="text-[10px] font-semibold px-1.5 py-0.5 rounded"
+             style="background:var(--cg-bg-alt);border:1px solid var(--cg-border-strong);color:var(--cg-text-2);font-family:var(--cg-font-mono);">
+          ⌘K
+        </kbd>
+      </div>
+      <button
+        (click)="logout()"
+        type="button"
+        class="flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium w-full transition-all"
+        style="color:var(--cg-text-2);background:transparent;border:1px solid var(--cg-border);"
+        onmouseover="this.style.color='#fff';this.style.background='var(--cg-critical-soft, rgba(244,63,94,0.15))';this.style.borderColor='rgba(244,63,94,0.4)'"
+        onmouseout="this.style.color='var(--cg-text-2)';this.style.background='transparent';this.style.borderColor='var(--cg-border)'"
+      >
+        <mat-icon style="font-size:16px;width:16px;height:16px;line-height:16px;">logout</mat-icon>
+        Sign Out
+      </button>
+    </div>
+  </aside>
+
+  <!-- ─── MAIN COLUMN ─────────────────────────────────────────────────── -->
+  <div class="flex-1 flex flex-col overflow-hidden">
+
+    <!-- Top bar (desktop) -->
+    <header class="hidden sm:flex items-center justify-between gap-4 px-6 py-3 shrink-0"
+            style="background:var(--cg-bg);border-bottom:1px solid var(--cg-border);">
+
+      <!-- Breadcrumb -->
+      <nav class="flex items-center gap-1 text-sm min-w-0 flex-1">
+        <ng-container *ngFor="let crumb of breadcrumb; let last = last; let i = index">
+          <a [routerLink]="crumb.route"
+             class="no-underline truncate transition-colors"
+             [style.color]="last ? 'var(--cg-text-1)' : 'var(--cg-text-3)'"
+             [style.font-weight]="last ? '600' : '500'">
+            {{ crumb.label }}
+          </a>
+          <mat-icon *ngIf="!last"
+                    style="font-size:14px;width:14px;height:14px;line-height:14px;color:var(--cg-text-mute);">
+            chevron_right
+          </mat-icon>
+        </ng-container>
+      </nav>
+
+      <!-- Right side: AI status, search, notifications, avatar -->
+      <div class="flex items-center gap-2 shrink-0">
+        <!-- AI status pulse -->
+        <div class="flex items-center gap-2 px-3 py-1.5 rounded-full"
+             style="background:var(--cg-surface-1);border:1px solid var(--cg-border);">
+          <span class="w-2 h-2 rounded-full cg-ai-pulse" style="background:var(--cg-accent);"></span>
+          <span class="text-xs font-medium" style="color:var(--cg-text-2);">AI ready</span>
+        </div>
+
+        <!-- Search trigger (opens ⌘K palette) -->
+        <button (click)="paletteOpen = true"
+                class="flex items-center gap-2 px-3 py-1.5 rounded-lg transition-colors"
+                style="background:var(--cg-surface-1);border:1px solid var(--cg-border);color:var(--cg-text-3);cursor:pointer;">
+          <mat-icon style="font-size:16px;width:16px;height:16px;line-height:16px;">search</mat-icon>
+          <span class="text-sm">Search…</span>
+          <kbd class="ml-2 text-[10px] font-semibold px-1.5 py-0.5 rounded"
+               style="background:var(--cg-bg-alt);border:1px solid var(--cg-border-strong);color:var(--cg-text-2);font-family:var(--cg-font-mono);">
+            ⌘K
+          </kbd>
+        </button>
+
+        <!-- Notifications -->
+        <button (click)="notificationsOpen = true"
+                class="relative w-9 h-9 rounded-lg flex items-center justify-center transition-colors"
+                style="background:var(--cg-surface-1);border:1px solid var(--cg-border);color:var(--cg-text-2);cursor:pointer;">
+          <mat-icon style="font-size:18px;width:18px;height:18px;line-height:18px;">notifications</mat-icon>
+          <span class="absolute top-1.5 right-1.5 w-2 h-2 rounded-full"
+                style="background:var(--cg-critical);box-shadow:var(--cg-glow-critical);"></span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Mobile top bar with hamburger -->
+    <header class="sm:hidden flex items-center gap-3 px-4 py-3 shrink-0"
+            style="background:var(--cg-bg-alt);border-bottom:1px solid var(--cg-border);">
+      <button
+        (click)="sidebarOpen = !sidebarOpen"
+        class="p-2 rounded-lg transition-colors"
+        style="color:var(--cg-text-2);"
+        aria-label="Toggle navigation"
+      >
+        <mat-icon>{{ sidebarOpen ? 'close' : 'menu' }}</mat-icon>
+      </button>
+      <div class="flex items-center gap-2">
+        <div class="w-7 h-7 rounded-lg flex items-center justify-center"
+             style="background:var(--cg-grad-ai);">
+          <mat-icon style="font-size:14px;line-height:14px;color:#fff;">shield</mat-icon>
+        </div>
+        <p class="text-sm font-bold" style="color:var(--cg-text-1);font-family:var(--cg-font-display);">ClauseGuard</p>
+      </div>
+    </header>
+
+    <!-- Page content -->
+    <main class="flex-1 overflow-y-auto" style="background:var(--cg-bg);">
+      <router-outlet></router-outlet>
+    </main>
+
+    <!-- Floating Ask ClauseGuard button -->
+    <button
+      (click)="askOpen = true"
+      class="fixed bottom-6 right-6 z-10 w-14 h-14 rounded-full flex items-center justify-center transition-all"
+      style="background:var(--cg-grad-ai);box-shadow:var(--cg-shadow-lg), var(--cg-glow-accent);color:#fff;border:none;cursor:pointer;"
+      title="Ask ClauseGuard"
+      onmouseover="this.style.transform='scale(1.08)'"
+      onmouseout="this.style.transform='scale(1)'"
+    >
+      <mat-icon style="font-size:24px;width:24px;height:24px;line-height:24px;">auto_awesome</mat-icon>
+    </button>
+  </div>
+
+  <!-- Global overlays -->
+  <app-command-palette [open]="paletteOpen" (close)="paletteOpen = false"></app-command-palette>
+  <app-notifications-drawer [open]="notificationsOpen" (close)="notificationsOpen = false"></app-notifications-drawer>
+  <app-ask-drawer [open]="askOpen" (close)="askOpen = false"></app-ask-drawer>
+</div>

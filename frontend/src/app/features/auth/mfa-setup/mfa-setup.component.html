@@ -1,0 +1,42 @@
+<div class="min-h-full flex items-center justify-center bg-gradient-to-br from-slate-50 to-indigo-50 p-4">
+  <mat-card class="w-full max-w-md shadow-xl rounded-2xl">
+    <mat-card-content class="p-8">
+      <h1 class="text-2xl font-bold text-slate-900 mb-2">Set Up MFA</h1>
+      <p class="text-sm text-slate-500 mb-6">Scan the QR code with your authenticator app, then enter the 6-digit code.</p>
+
+      <div *ngIf="error" class="mb-4 p-3 bg-red-50 border border-red-200 rounded-lg text-sm text-red-700">{{ error }}</div>
+
+      <div *ngIf="setupData" class="flex flex-col items-center gap-4 mb-6">
+        <!-- QR code image with fallback placeholder for demo/offline environments -->
+        <div class="w-48 h-48 border border-slate-200 rounded-lg overflow-hidden bg-white flex items-center justify-center relative">
+          <img
+            [src]="setupData.qr_data_url"
+            alt="MFA QR Code"
+            class="w-full h-full object-contain"
+            (error)="qrImageError = true"
+            [class.hidden]="qrImageError"
+          />
+          <div *ngIf="qrImageError" class="flex flex-col items-center justify-center w-full h-full bg-slate-50 p-4 text-center">
+            <mat-icon class="text-slate-400 mb-2" style="font-size:40px;">qr_code_2</mat-icon>
+            <p class="text-xs text-slate-500 font-medium">QR Code renders in live environment</p>
+            <p class="text-xs text-slate-400 mt-1">Use the secret key below</p>
+          </div>
+        </div>
+        <p class="text-xs text-slate-500 font-mono bg-slate-100 px-3 py-1 rounded select-all">{{ setupData.secret }}</p>
+      </div>
+
+      <form [formGroup]="form" (ngSubmit)="verify()" class="space-y-4">
+        <mat-form-field appearance="outline" class="w-full">
+          <mat-label>6-Digit Code</mat-label>
+          <input matInput formControlName="code" maxlength="6" inputmode="numeric"/>
+          <mat-icon matPrefix>security</mat-icon>
+        </mat-form-field>
+        <button mat-flat-button color="primary" type="submit" class="w-full py-3" [disabled]="form.invalid || loading">
+          <mat-spinner *ngIf="loading" diameter="20" class="mr-2 inline-block"></mat-spinner>
+          Verify & Enable MFA
+        </button>
+      </form>
+    </mat-card-content>
+  </mat-card>
+</div>
+

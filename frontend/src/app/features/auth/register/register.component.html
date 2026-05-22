@@ -1,0 +1,77 @@
+<div class="min-h-full flex items-center justify-center bg-gradient-to-br from-slate-50 to-indigo-50 p-4">
+  <mat-card class="w-full max-w-lg shadow-xl rounded-2xl">
+    <mat-card-content class="p-8">
+      <div class="text-center mb-8">
+        <div class="flex items-center justify-center gap-3 mb-4">
+          <div class="w-11 h-11 bg-indigo-600 rounded-2xl flex items-center justify-center shadow-lg">
+            <mat-icon class="text-white" style="font-size:22px;line-height:22px;">shield</mat-icon>
+          </div>
+          <div class="text-left">
+            <p class="text-base font-bold text-slate-900 leading-tight">ClauseGuard AI</p>
+            <p class="text-xs text-slate-400">Contract Intelligence</p>
+          </div>
+        </div>
+        <h1 class="text-2xl font-bold text-slate-900">Create Account</h1>
+        <p class="text-slate-500 text-sm mt-1">Set up your organisation on ClauseGuard AI</p>
+      </div>
+
+      <div *ngIf="error" class="mb-4 p-3 bg-red-50 border border-red-200 rounded-lg text-sm text-red-700">{{ error }}</div>
+
+      <form [formGroup]="form" (ngSubmit)="onSubmit()" class="space-y-4">
+        <mat-form-field appearance="outline" class="w-full">
+          <mat-label>Full Name</mat-label>
+          <input matInput formControlName="full_name"/>
+          <mat-error>Full name is required</mat-error>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" class="w-full">
+          <mat-label>Email Address</mat-label>
+          <input matInput type="email" formControlName="email"/>
+          <mat-error>Valid email required</mat-error>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" class="w-full">
+          <mat-label>Password (8+ characters)</mat-label>
+          <input matInput [type]="hidePassword ? 'password' : 'text'" formControlName="password"/>
+          <button mat-icon-button matSuffix type="button" (click)="hidePassword = !hidePassword">
+            <mat-icon>{{ hidePassword ? 'visibility_off' : 'visibility' }}</mat-icon>
+          </button>
+          <mat-error *ngIf="form.get('password')?.hasError('required')">Password is required</mat-error>
+          <mat-error *ngIf="form.get('password')?.hasError('minlength')">Password must be at least 8 characters</mat-error>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" class="w-full">
+          <mat-label>Confirm Password</mat-label>
+          <input matInput [type]="hideConfirmPassword ? 'password' : 'text'" formControlName="confirm_password"/>
+          <button mat-icon-button matSuffix type="button" (click)="hideConfirmPassword = !hideConfirmPassword">
+            <mat-icon>{{ hideConfirmPassword ? 'visibility_off' : 'visibility' }}</mat-icon>
+          </button>
+          <mat-error *ngIf="form.get('confirm_password')?.hasError('required')">Please confirm your password</mat-error>
+          <mat-error *ngIf="form.hasError('passwordMismatch') && form.get('confirm_password')?.touched">Passwords do not match</mat-error>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" class="w-full">
+          <mat-label>Organisation Name</mat-label>
+          <input matInput formControlName="org_name"/>
+          <mat-error>Organisation name required</mat-error>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" class="w-full">
+          <mat-label>Organisation Domain (optional)</mat-label>
+          <input matInput formControlName="org_domain" placeholder="company.com"/>
+        </mat-form-field>
+
+        <button mat-flat-button color="primary" type="submit" class="w-full py-3" [disabled]="form.invalid || loading">
+          <mat-spinner *ngIf="loading" diameter="20" class="mr-2 inline-block"></mat-spinner>
+          Create Account
+        </button>
+      </form>
+
+      <p class="text-center text-sm text-slate-500 mt-6">
+        Already have an account?
+        <a routerLink="/auth/login" class="text-indigo-600 font-medium hover:underline">Sign in</a>
+      </p>
+    </mat-card-content>
+  </mat-card>
+</div>
+

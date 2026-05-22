@@ -1,0 +1,251 @@
+<div class="min-h-full bg-gray-50 p-6">
+  <!-- Header -->
+  <div class="flex items-center justify-between mb-6">
+    <div>
+      <h1 class="text-3xl font-bold text-gray-900 tracking-tight">Compliance Dashboard</h1>
+      <p class="text-sm text-gray-500 mt-1">Portfolio-level compliance overview across all contracts</p>
+    </div>
+    <div class="flex items-center gap-3">
+      <mat-form-field appearance="outline" class="w-64">
+        <mat-label>Select Contract</mat-label>
+        <mat-select [(ngModel)]="selectedContractId">
+          <mat-option value="">-- Choose a contract --</mat-option>
+          <mat-option *ngFor="let c of (contracts$ | async)" [value]="c.id">
+            {{ c.title }}
+          </mat-option>
+        </mat-select>
+      </mat-form-field>
+      <app-button
+        variant="primary"
+        [disabled]="!selectedContractId"
+        (clicked)="openAnalysisDialog()"
+      >
+        Run Analysis
+      </app-button>
+    </div>
+  </div>
+
+  <!-- Loading state -->
+  <ng-container *ngIf="loading; else content">
+    <div class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
+      <app-skeleton *ngFor="let i of [1,2,3,4]" height="120px"></app-skeleton>
+    </div>
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      <app-skeleton height="260px"></app-skeleton>
+      <app-skeleton height="260px"></app-skeleton>
+    </div>
+  </ng-container>
+
+  <ng-template #content>
+    <!-- KPI Scorecards -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6" *ngIf="portfolioData">
+      <!-- Total Contracts -->
+      <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-5">
+        <div class="flex items-center justify-between">
+          <div>
+            <p class="text-xs font-medium text-gray-500 uppercase tracking-wide">Total Contracts</p>
+            <p class="text-3xl font-bold text-gray-900 mt-1">{{ portfolioData.total_contracts }}</p>
+          </div>
+          <div class="w-12 h-12 bg-indigo-50 rounded-xl flex items-center justify-center">
+            <mat-icon class="text-indigo-600">description</mat-icon>
+          </div>
+        </div>
+      </div>
+
+      <!-- Analyzed Contracts -->
+      <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-5">
+        <div class="flex items-center justify-between">
+          <div>
+            <p class="text-xs font-medium text-gray-500 uppercase tracking-wide">Analyzed</p>
+            <p class="text-3xl font-bold text-gray-900 mt-1">{{ portfolioData.analyzed_contracts }}</p>
+            <p class="text-xs text-gray-400 mt-1">
+              {{ portfolioData.total_contracts > 0
+                ? ((portfolioData.analyzed_contracts / portfolioData.total_contracts) * 100 | number:'1.0-0')
+                : 0 }}% of total
+            </p>
+          </div>
+          <div class="w-12 h-12 bg-green-50 rounded-xl flex items-center justify-center">
+            <mat-icon class="text-green-600">verified</mat-icon>
+          </div>
+        </div>
+      </div>
+
+      <!-- Avg Compliance Score -->
+      <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-5">
+        <div class="flex items-center justify-between">
+          <div class="flex-1">
+            <p class="text-xs font-medium text-gray-500 uppercase tracking-wide">Avg Compliance</p>
+            <p class="text-3xl font-bold mt-1"
+               [class.text-green-600]="portfolioData.avg_compliance_score !== null && (portfolioData.avg_compliance_score ?? 0) >= 75"
+               [class.text-yellow-600]="portfolioData.avg_compliance_score !== null && (portfolioData.avg_compliance_score ?? 0) >= 50 && (portfolioData.avg_compliance_score ?? 0) < 75"
+               [class.text-red-600]="portfolioData.avg_compliance_score !== null && (portfolioData.avg_compliance_score ?? 0) < 50"
+               [class.text-gray-400]="portfolioData.avg_compliance_score === null">
+              {{ portfolioData.avg_compliance_score !== null ? (portfolioData.avg_compliance_score | number:'1.1-1') + '%' : 'N/A' }}
+            </p>
+          </div>
+          <app-compliance-score
+            [score]="portfolioData.avg_compliance_score ?? 0"
+            [size]="52"
+          ></app-compliance-score>
+        </div>
+      </div>
+
+      <!-- Critical Gaps -->
+      <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-5">
+        <div class="flex items-center justify-between">
+          <div>
+            <p class="text-xs font-medium text-gray-500 uppercase tracking-wide">Critical Gaps</p>
+            <p class="text-3xl font-bold text-red-600 mt-1">
+              {{ portfolioData.gap_severity_breakdown['critical'] ?? 0 }}
+            </p>
+            <p class="text-xs text-gray-400 mt-1">Requires immediate action</p>
+          </div>
+          <div class="w-12 h-12 bg-red-50 rounded-xl flex items-center justify-center">
+            <mat-icon class="text-red-600">warning</mat-icon>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Charts Row -->
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6" *ngIf="portfolioData">
+      <!-- Gap Severity Chart -->
+      <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-5">
+        <h2 class="text-base font-semibold text-gray-900 mb-4">Gap Severity Breakdown</h2>
+        <div *ngIf="(portfolioData.gap_severity_breakdown | keyvalue).length > 0; else noGapChart">
+          <svg #gapChart class="w-full" height="200"></svg>
+        </div>
+        <ng-template #noGapChart>
+          <div class="flex flex-col items-center justify-center h-40 text-gray-400">
+            <mat-icon class="text-4xl mb-2">bar_chart</mat-icon>
+            <p class="text-sm">No gap data available yet</p>
+          </div>
+        </ng-template>
+
+        <!-- Legend -->
+        <div class="flex items-center gap-4 mt-3 flex-wrap">
+          <div class="flex items-center gap-1.5">
+            <span class="w-3 h-3 rounded-sm bg-red-600 inline-block"></span>
+            <span class="text-xs text-gray-500">Critical</span>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <span class="w-3 h-3 rounded-sm bg-orange-500 inline-block"></span>
+            <span class="text-xs text-gray-500">High</span>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <span class="w-3 h-3 rounded-sm bg-yellow-500 inline-block"></span>
+            <span class="text-xs text-gray-500">Medium</span>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <span class="w-3 h-3 rounded-sm bg-green-500 inline-block"></span>
+            <span class="text-xs text-gray-500">Low</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Compliance Trend Chart -->
+      <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-5">
+        <h2 class="text-base font-semibold text-gray-900 mb-4">Compliance Trend (6 Months)</h2>
+        <div *ngIf="portfolioData.monthly_trend.length > 0; else noTrendChart">
+          <svg #trendChart class="w-full" height="200"></svg>
+        </div>
+        <ng-template #noTrendChart>
+          <div class="flex flex-col items-center justify-center h-40 text-gray-400">
+            <mat-icon class="text-4xl mb-2">show_chart</mat-icon>
+            <p class="text-sm">No trend data available yet</p>
+          </div>
+        </ng-template>
+      </div>
+    </div>
+
+    <!-- Gap Severity Summary Table -->
+    <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-5 mb-6" *ngIf="portfolioData">
+      <h2 class="text-base font-semibold text-gray-900 mb-4">Gap Summary by Severity</h2>
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm">
+          <thead>
+            <tr class="border-b border-gray-100">
+              <th class="text-left py-2 px-3 font-medium text-gray-500">Severity</th>
+              <th class="text-right py-2 px-3 font-medium text-gray-500">Count</th>
+              <th class="text-left py-2 px-3 font-medium text-gray-500">Distribution</th>
+              <th class="text-right py-2 px-3 font-medium text-gray-500">Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr
+              *ngFor="let entry of portfolioData.gap_severity_breakdown | keyvalue"
+              class="border-b border-gray-50 hover:bg-gray-50 transition-colors"
+            >
+              <td class="py-3 px-3">
+                <app-risk-badge [level]="$any(entry.key)"></app-risk-badge>
+              </td>
+              <td class="py-3 px-3 text-right font-semibold text-gray-800">{{ entry.value }}</td>
+              <td class="py-3 px-3">
+                <div class="flex items-center gap-2">
+                  <div class="flex-1 bg-gray-100 rounded-full h-2 max-w-[140px]">
+                    <div
+                      class="h-2 rounded-full transition-all"
+                      [style.width.%]="getTotalGaps() > 0 ? (entry.value / getTotalGaps()) * 100 : 0"
+                      [ngClass]="{
+                        'bg-red-500':    entry.key === 'critical',
+                        'bg-orange-500': entry.key === 'high',
+                        'bg-yellow-500': entry.key === 'medium',
+                        'bg-green-500':  entry.key === 'low'
+                      }"
+                    ></div>
+                  </div>
+                  <span class="text-xs text-gray-500 w-10 text-right">
+                    {{ getTotalGaps() > 0 ? ((entry.value / getTotalGaps()) * 100 | number:'1.1-1') : 0 }}%
+                  </span>
+                </div>
+              </td>
+              <td class="py-3 px-3 text-right">
+                <button
+                  mat-button
+                  color="primary"
+                  class="text-xs"
+                  [routerLink]="['/compliance/gaps']"
+                  [queryParams]="{ risk_level: entry.key }"
+                >
+                  View
+                </button>
+              </td>
+            </tr>
+            <tr *ngIf="(portfolioData.gap_severity_breakdown | keyvalue).length === 0">
+              <td colspan="4" class="py-6 text-center text-gray-400 text-sm">No gaps detected</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Quick Actions -->
+    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4" *ngIf="portfolioData">
+      <button
+        mat-stroked-button
+        class="h-16 rounded-xl border-indigo-200 text-indigo-700 hover:bg-indigo-50"
+        [routerLink]="['/compliance/gaps']"
+      >
+        <mat-icon class="mr-2">policy</mat-icon>
+        Review All Gaps
+      </button>
+      <button
+        mat-stroked-button
+        class="h-16 rounded-xl border-orange-200 text-orange-700 hover:bg-orange-50"
+        [routerLink]="['/compliance/kanban']"
+      >
+        <mat-icon class="mr-2">view_kanban</mat-icon>
+        Remediation Board
+      </button>
+      <button
+        mat-stroked-button
+        class="h-16 rounded-xl border-green-200 text-green-700 hover:bg-green-50"
+        [routerLink]="['/analytics']"
+      >
+        <mat-icon class="mr-2">analytics</mat-icon>
+        Portfolio Analytics
+      </button>
+    </div>
+  </ng-template>
+</div>
+

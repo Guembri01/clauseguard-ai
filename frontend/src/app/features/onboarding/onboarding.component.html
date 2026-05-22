@@ -1,0 +1,148 @@
+<div class="min-h-screen flex items-center justify-center p-6">
+  <div class="w-full max-w-3xl">
+
+    <!-- Progress dots -->
+    <div class="flex items-center justify-center gap-2 mb-8">
+      <div *ngFor="let i of [1,2,3]"
+           class="h-1.5 rounded-full transition-all"
+           [style.width]="step === i ? '32px' : '8px'"
+           [style.background]="step >= i ? 'var(--cg-primary)' : 'var(--cg-surface-3)'"
+           [style.box-shadow]="step === i ? 'var(--cg-glow-primary)' : 'none'"></div>
+    </div>
+
+    <div class="cg-card cg-card--ai" style="padding:3rem 2.5rem;">
+
+      <!-- ── Step 1: Pick jurisdictions ─────────────────────────────── -->
+      <ng-container *ngIf="step === 1">
+        <div class="text-center mb-8">
+          <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-bold tracking-[0.12em] uppercase mb-3"
+                style="background:var(--cg-accent-soft);color:var(--cg-accent-2);border:1px solid rgba(20,184,166,0.3);">
+            Step 1 of 3
+          </span>
+          <h1 style="color:var(--cg-text-1);font-size:2rem;">Pick your jurisdictions</h1>
+          <p class="text-base mt-2" style="color:var(--cg-text-3);">
+            ClauseGuard will analyse every contract against these frameworks. You can change them later.
+          </p>
+        </div>
+
+        <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-3">
+          <button *ngFor="let j of jurisdictions"
+                  (click)="toggle(j)"
+                  class="text-left p-4 rounded-xl transition-all"
+                  [style.background]="j.selected ? 'var(--cg-primary-soft)' : 'var(--cg-surface-2)'"
+                  [style.border]="j.selected ? '1.5px solid var(--cg-primary)' : '1.5px solid var(--cg-border)'"
+                  [style.box-shadow]="j.selected ? 'var(--cg-glow-primary)' : 'none'"
+                  style="cursor:pointer;">
+            <div class="flex items-start justify-between mb-2">
+              <div>
+                <p class="font-bold" style="color:var(--cg-text-1);">{{ j.name }}</p>
+                <p class="text-[10px] uppercase tracking-wider" style="color:var(--cg-text-mute);">{{ j.region }}</p>
+              </div>
+              <span class="w-5 h-5 rounded-md flex items-center justify-center"
+                    [style.background]="j.selected ? 'var(--cg-primary)' : 'transparent'"
+                    [style.border]="j.selected ? 'none' : '1.5px solid var(--cg-border-strong)'">
+                <mat-icon *ngIf="j.selected" style="font-size:14px;width:14px;height:14px;line-height:14px;color:#fff;">check</mat-icon>
+              </span>
+            </div>
+            <p class="text-xs" style="color:var(--cg-text-3);">{{ j.description }}</p>
+          </button>
+        </div>
+
+        <p class="text-center text-sm mt-6" style="color:var(--cg-text-3);">
+          {{ selectedCount }} of {{ jurisdictions.length }} selected
+        </p>
+      </ng-container>
+
+      <!-- ── Step 2: Upload first contract ──────────────────────────── -->
+      <ng-container *ngIf="step === 2">
+        <div class="text-center mb-8">
+          <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-bold tracking-[0.12em] uppercase mb-3"
+                style="background:var(--cg-accent-soft);color:var(--cg-accent-2);border:1px solid rgba(20,184,166,0.3);">
+            Step 2 of 3
+          </span>
+          <h1 style="color:var(--cg-text-1);font-size:2rem;">Upload your first contract</h1>
+          <p class="text-base mt-2" style="color:var(--cg-text-3);">
+            We'll analyse it against {{ selectedCount }} jurisdictions and surface gaps in under 60 seconds.
+          </p>
+        </div>
+
+        <div class="rounded-2xl text-center py-12 px-6"
+             style="background:var(--cg-surface-2);border:2px dashed var(--cg-border-strong);">
+          <div class="w-16 h-16 mx-auto rounded-2xl flex items-center justify-center mb-4"
+               style="background:var(--cg-grad-ai);box-shadow:var(--cg-glow-accent);">
+            <mat-icon style="color:#fff;font-size:32px;width:32px;height:32px;line-height:32px;">upload_file</mat-icon>
+          </div>
+          <p class="text-base font-semibold mb-2" style="color:var(--cg-text-1);">
+            Drop a PDF or DOCX here
+          </p>
+          <p class="text-sm mb-6" style="color:var(--cg-text-3);">
+            Maximum 200 MB · Encrypted in transit + at rest
+          </p>
+          <button class="px-5 py-2.5 rounded-full text-sm font-semibold inline-flex items-center gap-2"
+                  style="background:var(--cg-primary);color:#fff;border:none;cursor:pointer;box-shadow:var(--cg-glow-primary);">
+            <mat-icon style="font-size:16px;width:16px;height:16px;line-height:16px;">file_upload</mat-icon>
+            Browse files
+          </button>
+        </div>
+
+        <p class="text-center text-sm mt-6" style="color:var(--cg-text-3);">
+          Just exploring? <button (click)="next()" class="font-semibold ml-1"
+                                  style="color:var(--cg-primary-2);background:transparent;border:none;cursor:pointer;">
+            Skip with demo data →
+          </button>
+        </p>
+      </ng-container>
+
+      <!-- ── Step 3: Product tour ───────────────────────────────────── -->
+      <ng-container *ngIf="step === 3">
+        <div class="text-center mb-8">
+          <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-bold tracking-[0.12em] uppercase mb-3"
+                style="background:var(--cg-accent-soft);color:var(--cg-accent-2);border:1px solid rgba(20,184,166,0.3);">
+            Step 3 of 3
+          </span>
+          <h1 style="color:var(--cg-text-1);font-size:2rem;">Meet ClauseGuard</h1>
+          <p class="text-base mt-2" style="color:var(--cg-text-3);">
+            Four AI moments to make your day faster.
+          </p>
+        </div>
+
+        <div class="grid sm:grid-cols-2 gap-3">
+          <div *ngFor="let t of tour"
+               class="rounded-xl p-4"
+               style="background:var(--cg-surface-2);border:1px solid var(--cg-border);">
+            <div class="w-10 h-10 rounded-lg flex items-center justify-center mb-3"
+                 [style.background]="t.gradient">
+              <mat-icon style="color:#fff;font-size:20px;width:20px;height:20px;line-height:20px;">{{ t.icon }}</mat-icon>
+            </div>
+            <p class="font-bold text-sm mb-1" style="color:var(--cg-text-1);">{{ t.title }}</p>
+            <p class="text-xs leading-relaxed" style="color:var(--cg-text-3);">{{ t.description }}</p>
+          </div>
+        </div>
+      </ng-container>
+
+      <!-- Footer actions -->
+      <div class="flex items-center justify-between mt-8 pt-6"
+           style="border-top:1px solid var(--cg-border);">
+        <button *ngIf="step > 1" (click)="back()"
+                class="text-sm font-semibold inline-flex items-center gap-1"
+                style="color:var(--cg-text-3);background:transparent;border:none;cursor:pointer;">
+          <mat-icon style="font-size:16px;width:16px;height:16px;line-height:16px;">chevron_left</mat-icon>
+          Back
+        </button>
+        <button *ngIf="step === 1" (click)="skip()"
+                class="text-sm font-semibold"
+                style="color:var(--cg-text-3);background:transparent;border:none;cursor:pointer;">
+          Skip onboarding
+        </button>
+        <div class="flex-1"></div>
+        <button (click)="next()"
+                class="px-5 py-2.5 rounded-full text-sm font-semibold inline-flex items-center gap-2 transition-all"
+                style="background:var(--cg-primary);color:#fff;border:none;cursor:pointer;box-shadow:var(--cg-glow-primary);">
+          {{ step === total ? 'Enter ClauseGuard' : 'Continue' }}
+          <mat-icon style="font-size:16px;width:16px;height:16px;line-height:16px;">chevron_right</mat-icon>
+        </button>
+      </div>
+
+    </div>
+  </div>
+</div>

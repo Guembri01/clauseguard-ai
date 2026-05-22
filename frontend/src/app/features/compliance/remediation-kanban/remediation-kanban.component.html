@@ -1,0 +1,121 @@
+<div class="min-h-full bg-gray-50 p-6">
+  <!-- Header -->
+  <div class="flex items-center justify-between mb-6">
+    <div>
+      <h1 class="text-2xl font-bold text-gray-900">Remediation Board</h1>
+      <p class="text-sm text-gray-500 mt-1">Track and manage compliance remediation tasks</p>
+    </div>
+    <div class="flex items-center gap-2 text-sm text-gray-500">
+      <mat-icon class="text-sm">drag_indicator</mat-icon>
+      Drag tasks between columns to update status
+    </div>
+  </div>
+
+  <!-- Loading -->
+  <div *ngIf="loading" class="grid grid-cols-4 gap-4">
+    <app-skeleton *ngFor="let i of [1,2,3,4]" height="400px"></app-skeleton>
+  </div>
+
+  <!-- Kanban Board -->
+  <div *ngIf="!loading" class="flex gap-4 overflow-x-auto pb-4">
+    <div
+      *ngFor="let column of columns; trackBy: trackByColumn"
+      class="kanban-column flex-shrink-0 w-72"
+    >
+      <!-- Column Header -->
+      <div
+        class="flex items-center justify-between px-4 py-3 rounded-t-xl border"
+        [ngClass]="column.color"
+      >
+        <div class="flex items-center gap-2">
+          <mat-icon class="text-sm text-gray-600">{{ column.icon }}</mat-icon>
+          <span class="font-semibold text-gray-700 text-sm">{{ column.label }}</span>
+        </div>
+        <span
+          class="text-xs font-bold px-2 py-0.5 rounded-full bg-white text-gray-600 shadow-sm"
+        >
+          {{ column.tasks.length }}
+        </span>
+      </div>
+
+      <!-- Drop Zone -->
+      <div
+        cdkDropList
+        [id]="column.id"
+        [cdkDropListData]="column.tasks"
+        [cdkDropListConnectedTo]="columnIds"
+        (cdkDropListDropped)="drop($event, column)"
+        class="kanban-drop-zone min-h-[400px] rounded-b-xl border border-t-0 p-2 space-y-2"
+        [ngClass]="column.color"
+      >
+        <div
+          *ngFor="let task of column.tasks; trackBy: trackByTask"
+          cdkDrag
+          class="bg-white rounded-lg border border-gray-200 shadow-sm p-4 cursor-grab active:cursor-grabbing hover:shadow-md transition-shadow"
+          [class.border-red-300]="isOverdue(task)"
+        >
+          <!-- Drag Handle -->
+          <div cdkDragHandle class="flex items-start justify-between mb-2">
+            <div class="flex items-center gap-1.5">
+              <app-risk-badge [level]="task.priority"></app-risk-badge>
+              <span
+                *ngIf="isOverdue(task)"
+                class="text-xs bg-red-100 text-red-700 px-1.5 py-0.5 rounded-full font-medium"
+              >
+                Overdue
+              </span>
+            </div>
+            <mat-icon class="text-gray-300 text-sm drag-handle-icon">drag_indicator</mat-icon>
+          </div>
+
+          <!-- Task Title -->
+          <p class="text-sm font-semibold text-gray-900 mb-1 leading-snug">{{ task.title }}</p>
+
+          <!-- Contract -->
+          <p class="text-xs text-gray-500 mb-2 truncate">
+            <mat-icon class="text-xs align-middle mr-0.5">description</mat-icon>
+            {{ task.contract_title }}
+          </p>
+
+          <!-- Description -->
+          <p
+            *ngIf="task.description"
+            class="text-xs text-gray-600 mb-3 line-clamp-2"
+          >
+            {{ task.description }}
+          </p>
+
+          <!-- Footer: Assignee + Due Date -->
+          <div class="flex items-center justify-between text-xs text-gray-500 mt-2 pt-2 border-t border-gray-50">
+            <div class="flex items-center gap-1">
+              <mat-icon class="text-xs">person</mat-icon>
+              <span>{{ task.assignee_name ?? 'Unassigned' }}</span>
+            </div>
+            <div
+              *ngIf="task.due_date"
+              class="flex items-center gap-1"
+              [class.text-red-600]="isOverdue(task)"
+              [class.text-orange-500]="!isOverdue(task) && (daysUntilDue(task.due_date) ?? 99) <= 2"
+            >
+              <mat-icon class="text-xs">event</mat-icon>
+              <span>{{ getDueLabel(task.due_date) }}</span>
+            </div>
+          </div>
+
+          <!-- Drag placeholder -->
+          <div *cdkDragPlaceholder class="h-24 rounded-lg border-2 border-dashed border-indigo-300 bg-indigo-50"></div>
+        </div>
+
+        <!-- Empty State -->
+        <div
+          *ngIf="column.tasks.length === 0"
+          class="flex flex-col items-center justify-center h-32 text-gray-300"
+        >
+          <mat-icon class="text-4xl mb-1">inbox</mat-icon>
+          <p class="text-xs">Drop tasks here</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+

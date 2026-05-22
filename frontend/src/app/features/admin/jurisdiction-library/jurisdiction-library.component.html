@@ -1,0 +1,80 @@
+<div class="min-h-full bg-gray-50 p-6">
+  <div class="flex items-center justify-between mb-6">
+    <div>
+      <h1 class="text-2xl font-bold text-gray-900">Jurisdiction Library</h1>
+      <p class="text-sm text-gray-500 mt-1">Manage compliance frameworks and regulatory jurisdictions</p>
+    </div>
+  </div>
+
+  <!-- Search -->
+  <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-4 mb-6">
+    <mat-form-field appearance="outline" class="w-full max-w-sm">
+      <mat-label>Search jurisdictions</mat-label>
+      <input matInput [(ngModel)]="searchTerm" placeholder="GDPR, SOX, CCPA...">
+      <mat-icon matSuffix>search</mat-icon>
+    </mat-form-field>
+  </div>
+
+  <!-- Loading -->
+  <app-skeleton *ngIf="loading" height="300px"></app-skeleton>
+
+  <!-- Table -->
+  <div class="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden" *ngIf="!loading">
+    <table mat-table [dataSource]="filteredJurisdictions" class="w-full">
+      <ng-container matColumnDef="name">
+        <th mat-header-cell *matHeaderCellDef class="text-gray-500 font-medium">Name</th>
+        <td mat-cell *matCellDef="let j" class="font-semibold text-gray-900">{{ j.name }}</td>
+      </ng-container>
+
+      <ng-container matColumnDef="code">
+        <th mat-header-cell *matHeaderCellDef class="text-gray-500 font-medium">Code</th>
+        <td mat-cell *matCellDef="let j">
+          <app-jurisdiction-tag [jurisdiction]="j.code"></app-jurisdiction-tag>
+        </td>
+      </ng-container>
+
+      <ng-container matColumnDef="region">
+        <th mat-header-cell *matHeaderCellDef class="text-gray-500 font-medium">Region</th>
+        <td mat-cell *matCellDef="let j" class="text-gray-600 text-sm">{{ j.region }}</td>
+      </ng-container>
+
+      <ng-container matColumnDef="rules">
+        <th mat-header-cell *matHeaderCellDef class="text-gray-500 font-medium">Rules</th>
+        <td mat-cell *matCellDef="let j">
+          <span class="px-2 py-0.5 bg-indigo-50 text-indigo-700 rounded-full text-xs font-semibold">
+            {{ j.rule_count }}
+          </span>
+        </td>
+      </ng-container>
+
+      <ng-container matColumnDef="status">
+        <th mat-header-cell *matHeaderCellDef class="text-gray-500 font-medium">Active</th>
+        <td mat-cell *matCellDef="let j">
+          <mat-slide-toggle
+            [checked]="j.is_active"
+            (change)="toggleActive(j)"
+            color="primary"
+          ></mat-slide-toggle>
+        </td>
+      </ng-container>
+
+      <ng-container matColumnDef="actions">
+        <th mat-header-cell *matHeaderCellDef></th>
+        <td mat-cell *matCellDef="let j" class="text-right">
+          <button mat-icon-button class="text-gray-400 hover:text-indigo-600" (click)="editJurisdiction(j)">
+            <mat-icon>edit</mat-icon>
+          </button>
+        </td>
+      </ng-container>
+
+      <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+      <tr mat-row *matRowDef="let row; columns: displayedColumns;" class="hover:bg-gray-50 transition-colors"></tr>
+    </table>
+
+    <div *ngIf="filteredJurisdictions.length === 0" class="text-center py-10 text-gray-400">
+      <mat-icon class="text-4xl mb-2">public_off</mat-icon>
+      <p class="text-sm">No jurisdictions found</p>
+    </div>
+  </div>
+</div>
+

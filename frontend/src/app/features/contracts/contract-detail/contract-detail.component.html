@@ -1,0 +1,259 @@
+<div class="p-6 max-w-7xl mx-auto" *ngIf="contract$ | async as contract; else loading">
+  <!-- Header -->
+  <div class="flex items-start justify-between mb-6 gap-4">
+    <div class="min-w-0">
+      <div class="flex items-center gap-2 mb-1">
+        <button mat-icon-button routerLink="/contracts" class="text-slate-500">
+          <mat-icon>arrow_back</mat-icon>
+        </button>
+        <h1 class="text-xl font-bold text-slate-900 truncate">{{ contract.title }}</h1>
+      </div>
+      <div class="flex items-center gap-3 pl-10">
+        <app-status-chip [status]="contract.status"></app-status-chip>
+        <app-clause-type-badge [clauseType]="contract.contract_type"></app-clause-type-badge>
+        <span *ngIf="contract.vendor_name" class="text-sm text-slate-500">{{ contract.vendor_name }}</span>
+      </div>
+    </div>
+    <div class="flex gap-2 shrink-0 flex-wrap">
+      <button mat-stroked-button (click)="viewInPdf()">
+        <mat-icon>picture_as_pdf</mat-icon>
+        View PDF
+      </button>
+      <button mat-stroked-button (click)="runVoiceAudit()" [disabled]="voiceAuditLoading">
+        <span class="mr-1">🎙️</span>
+        {{ voiceAuditLoading ? 'Auditing…' : 'Voice Audit' }}
+      </button>
+      <button mat-stroked-button (click)="downloadReviewBrief()" [disabled]="pdfDownloading">
+        <span class="mr-1">📄</span>
+        {{ pdfDownloading ? 'Downloading…' : 'Review Brief PDF' }}
+      </button>
+      <button mat-flat-button color="primary" (click)="openAnalysisDialog()"
+        [disabled]="analysisLoading$ | async">
+        <mat-icon>analytics</mat-icon>
+        Run Analysis
+      </button>
+    </div>
+  </div>
+
+  <!-- ─── Sprint 2: AI Executive Summary card ──────────────────────────── -->
+  <div *ngIf="aiSummary" class="cg-card cg-card--ai mb-6 relative overflow-hidden">
+    <div class="flex flex-wrap items-start gap-4">
+      <div class="flex-1 min-w-0">
+        <div class="flex items-center gap-2 mb-2">
+          <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-bold tracking-[0.12em] uppercase"
+                style="background:var(--cg-grad-ai);color:#fff;box-shadow:var(--cg-glow-accent);">
+            <mat-icon style="font-size:12px;width:12px;height:12px;line-height:12px;">auto_awesome</mat-icon>
+            AI Executive Summary
+          </span>
+          <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold"
+                style="background:var(--cg-accent-soft);color:var(--cg-accent-2);border:1px solid rgba(20,184,166,0.3);">
+            {{ (aiSummary.confidence * 100) | number:'1.0-0' }}% confidence
+          </span>
+          <span class="text-[10px]" style="color:var(--cg-text-mute);">{{ aiSummary.model }}</span>
+        </div>
+        <h2 style="color:var(--cg-text-1);font-size:1.25rem;line-height:1.3;">
+          {{ aiSummary.headline }}
+        </h2>
+        <p class="mt-2 text-sm leading-relaxed" style="color:var(--cg-text-2);">
+          {{ aiSummary.summary }}
+        </p>
+        <div class="flex flex-wrap gap-2 mt-4">
+          <button *ngFor="let action of aiSummary.top_actions; let first = first"
+                  class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold transition-all"
+                  [style.background]="first ? 'var(--cg-primary)' : 'transparent'"
+                  [style.color]="first ? '#fff' : 'var(--cg-text-1)'"
+                  [style.border]="first ? 'none' : '1px solid var(--cg-border-strong)'"
+                  style="cursor:pointer;">
+            {{ action }}
+          </button>
+        </div>
+      </div>
+      <div *ngIf="aiSummary.estimated_total_exposure_usd > 0"
+           class="rounded-xl px-4 py-3 text-right shrink-0"
+           style="background:var(--cg-critical-soft);border:1px solid rgba(244,63,94,0.3);box-shadow:var(--cg-glow-critical);">
+        <p class="text-[10px] uppercase tracking-[0.12em] font-semibold"
+           style="color:var(--cg-critical);">
+          Est. Exposure
+        </p>
+        <p class="text-2xl font-bold mt-1" style="color:var(--cg-critical);font-family:var(--cg-font-display);">
+          {{ formatCurrency(aiSummary.estimated_total_exposure_usd) }}
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Phase D — voice audit result strip -->
+  <div *ngIf="voiceAuditResult as va"
+       class="mb-6 bg-white rounded-xl border border-slate-100 p-4 flex flex-wrap items-center gap-x-6 gap-y-2 text-sm">
+    <div class="flex items-center gap-2">
+      <span class="text-xs text-slate-500 uppercase tracking-wide">Decision</span>
+      <span class="font-semibold text-slate-800">{{ va.decision || 'unspecified' }}</span>
+    </div>
+    <div class="flex items-center gap-2">
+      <span class="text-xs text-slate-500 uppercase tracking-wide">Jurisdiction Conflict</span>
+      <span class="font-semibold"
+            [class.text-rose-600]="va.jurisdiction_conflict"
+            [class.text-emerald-600]="!va.jurisdiction_conflict">
+        {{ va.jurisdiction_conflict ? 'Yes' : 'No' }}
+      </span>
+    </div>
+    <div class="flex items-center gap-2">
+      <span class="text-xs text-slate-500 uppercase tracking-wide">Liability Cap Concern</span>
+      <span class="font-semibold"
+            [class.text-rose-600]="va.liability_cap_concern"
+            [class.text-emerald-600]="!va.liability_cap_concern">
+        {{ va.liability_cap_concern ? 'Yes' : 'No' }}
+      </span>
+    </div>
+    <div class="flex items-center gap-2">
+      <span class="text-xs text-slate-500 uppercase tracking-wide">Missing Clauses</span>
+      <span class="font-semibold text-slate-800">{{ (va.missing_standard_clauses || []).length }}</span>
+    </div>
+    <div *ngIf="va.mode" class="flex items-center gap-2">
+      <span class="text-xs text-slate-500 uppercase tracking-wide">Mode</span>
+      <span class="font-semibold text-slate-800">{{ va.mode }}</span>
+    </div>
+  </div>
+
+  <!-- Score & Gaps overview -->
+  <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+    <div class="bg-white rounded-xl border border-slate-100 p-4 flex items-center gap-4">
+      <app-compliance-score
+        [score]="contract.compliance_score_avg ?? 0"
+        [size]="72"
+      ></app-compliance-score>
+      <div>
+        <p class="text-xs text-slate-500 uppercase tracking-wide">Compliance Score</p>
+        <p class="text-2xl font-bold text-slate-900">
+          {{ contract.compliance_score_avg != null ? (contract.compliance_score_avg | number:'1.1-1') + '%' : 'N/A' }}
+        </p>
+      </div>
+    </div>
+    <div class="bg-white rounded-xl border border-slate-100 p-4">
+      <p class="text-xs text-slate-500 uppercase tracking-wide mb-1">Gaps Found</p>
+      <p class="text-2xl font-bold text-slate-900">{{ (gaps$ | async)?.length ?? 0 }}</p>
+      <p *ngIf="analysisLoading$ | async" class="text-xs text-indigo-500 mt-1">Loading analysis...</p>
+    </div>
+    <div class="bg-white rounded-xl border border-slate-100 p-4">
+      <p class="text-xs text-slate-500 uppercase tracking-wide mb-1">Version</p>
+      <p class="text-2xl font-bold text-slate-900">v{{ contract.current_version }}</p>
+    </div>
+  </div>
+
+  <!-- Tabbed content -->
+  <mat-tab-group animationDuration="200ms" class="bg-white rounded-xl border border-slate-100">
+    <!-- Compliance Gaps Tab -->
+    <mat-tab>
+      <ng-template mat-tab-label>
+        <mat-icon class="mr-1 text-sm" style="font-size:18px;height:18px;width:18px">policy</mat-icon>
+        Compliance Gaps
+        <span class="ml-2 px-1.5 py-0.5 text-xs font-semibold bg-red-100 text-red-700 rounded-full">
+          {{ (gaps$ | async)?.length ?? 0 }}
+        </span>
+      </ng-template>
+
+      <div class="p-4">
+        <ng-container *ngIf="analysisLoading$ | async">
+          <app-skeleton height="80px" class="block mb-3"></app-skeleton>
+          <app-skeleton height="80px" class="block mb-3"></app-skeleton>
+          <app-skeleton height="80px" class="block"></app-skeleton>
+        </ng-container>
+
+        <div *ngIf="(gaps$ | async)?.length" class="space-y-3">
+          <app-gap-card
+            *ngFor="let gap of gaps$ | async"
+            [gap]="gap"
+            (accept)="onAcceptGap($event)"
+            (reject)="onRejectGap($event)"
+            (createTask)="onCreateTask(gap)"
+          ></app-gap-card>
+        </div>
+
+        <div *ngIf="!(gaps$ | async)?.length && !(analysisLoading$ | async)"
+             class="bg-slate-50 rounded-xl p-8 text-center mt-2">
+          <mat-icon class="text-slate-300 text-5xl mb-2" style="font-size:48px;height:48px;width:48px">
+            verified_user
+          </mat-icon>
+          <p class="text-sm text-slate-500 mt-2">No analysis results yet.</p>
+          <p class="text-xs text-slate-400 mt-1">Click <strong>Run Analysis</strong> to check compliance.</p>
+        </div>
+      </div>
+    </mat-tab>
+
+    <!-- Analysis Runs Tab -->
+    <mat-tab>
+      <ng-template mat-tab-label>
+        <mat-icon class="mr-1 text-sm" style="font-size:18px;height:18px;width:18px">history</mat-icon>
+        Analysis Runs
+      </ng-template>
+
+      <div class="p-4">
+        <div *ngIf="currentRun$ | async as run; else noRun" class="space-y-3">
+          <div class="bg-slate-50 rounded-xl border border-slate-100 p-4">
+            <div class="flex items-center justify-between">
+              <div>
+                <p class="text-sm font-semibold text-slate-800">Latest Run</p>
+                <p class="text-xs text-slate-500 mt-0.5">ID: {{ run.id | slice:0:8 }}…</p>
+                <p class="text-xs text-slate-500">Jurisdictions: {{ (run.jurisdiction_names ?? run.jurisdictions ?? []).join(', ') || '—' }}</p>
+              </div>
+              <app-status-chip [status]="run.status"></app-status-chip>
+            </div>
+          </div>
+        </div>
+        <ng-template #noRun>
+          <div class="bg-slate-50 rounded-xl p-8 text-center">
+            <mat-icon class="text-slate-300 mb-2" style="font-size:40px;height:40px;width:40px">analytics</mat-icon>
+            <p class="text-sm text-slate-500">No analysis runs yet. Click <strong>Run Analysis</strong> to start.</p>
+          </div>
+        </ng-template>
+      </div>
+    </mat-tab>
+
+    <!-- Contract Info Tab -->
+    <mat-tab>
+      <ng-template mat-tab-label>
+        <mat-icon class="mr-1 text-sm" style="font-size:18px;height:18px;width:18px">info</mat-icon>
+        Contract Info
+      </ng-template>
+
+      <div class="p-4">
+        <dl class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div class="bg-slate-50 rounded-xl p-4">
+            <dt class="text-xs text-slate-500 uppercase tracking-wide mb-1">Title</dt>
+            <dd class="text-sm font-semibold text-slate-800">{{ contract.title }}</dd>
+          </div>
+          <div class="bg-slate-50 rounded-xl p-4">
+            <dt class="text-xs text-slate-500 uppercase tracking-wide mb-1">Type</dt>
+            <dd><app-clause-type-badge [clauseType]="contract.contract_type"></app-clause-type-badge></dd>
+          </div>
+          <div class="bg-slate-50 rounded-xl p-4" *ngIf="contract.vendor_name">
+            <dt class="text-xs text-slate-500 uppercase tracking-wide mb-1">Vendor</dt>
+            <dd class="text-sm font-semibold text-slate-800">{{ contract.vendor_name }}</dd>
+          </div>
+          <div class="bg-slate-50 rounded-xl p-4">
+            <dt class="text-xs text-slate-500 uppercase tracking-wide mb-1">Status</dt>
+            <dd><app-status-chip [status]="contract.status"></app-status-chip></dd>
+          </div>
+          <div class="bg-slate-50 rounded-xl p-4">
+            <dt class="text-xs text-slate-500 uppercase tracking-wide mb-1">Version</dt>
+            <dd class="text-sm font-semibold text-slate-800">v{{ contract.current_version }}</dd>
+          </div>
+          <div class="bg-slate-50 rounded-xl p-4">
+            <dt class="text-xs text-slate-500 uppercase tracking-wide mb-1">Compliance Score</dt>
+            <dd class="text-sm font-semibold text-slate-800">
+              {{ contract.compliance_score_avg != null ? (contract.compliance_score_avg | number:'1.1-1') + '%' : 'N/A' }}
+            </dd>
+          </div>
+        </dl>
+      </div>
+    </mat-tab>
+  </mat-tab-group>
+</div>
+
+<ng-template #loading>
+  <div class="p-6">
+    <app-skeleton height="32px" class="mb-4 block"></app-skeleton>
+    <app-skeleton height="120px" class="block"></app-skeleton>
+  </div>
+</ng-template>
+

@@ -1,0 +1,146 @@
+<div class="p-6 max-w-3xl mx-auto">
+  <div class="mb-6">
+    <h1 class="text-2xl font-bold text-slate-900">Upload Contract</h1>
+    <p class="text-slate-500 text-sm mt-1">Supported formats: PDF, DOCX, TIFF, PNG (max 200 MB)</p>
+  </div>
+
+  <!-- Drop zone -->
+  <div
+    class="border-2 border-dashed rounded-xl p-10 text-center transition-all mb-6 cursor-pointer"
+    [class.border-indigo-400]="isDragOver"
+    [class.bg-indigo-50]="isDragOver"
+    [class.border-slate-300]="!isDragOver"
+    [class.bg-slate-50]="!isDragOver"
+    (dragover)="onDragOver($event)"
+    (dragleave)="onDragLeave()"
+    (drop)="onDrop($event)"
+    (click)="fileInput.click()"
+  >
+    <input #fileInput type="file" class="hidden" accept=".pdf,.docx,.tiff,.tif,.png,.jpg"
+      (change)="onFileSelect($event)"/>
+
+    <mat-icon class="text-slate-400 mb-3" style="font-size:48px; width:48px; height:48px;">cloud_upload</mat-icon>
+
+    <div *ngIf="!selectedFile">
+      <p class="text-slate-700 font-medium">Drag & drop your contract here</p>
+      <p class="text-slate-400 text-sm mt-1">or click to browse files</p>
+    </div>
+
+    <div *ngIf="selectedFile" class="text-left inline-flex items-center gap-3 bg-white border border-slate-200 rounded-lg px-4 py-3">
+      <mat-icon class="text-indigo-600">description</mat-icon>
+      <div>
+        <p class="font-medium text-slate-900 text-sm">{{ selectedFile.name }}</p>
+        <p class="text-xs text-slate-500">{{ formatSize(selectedFile.size) }}</p>
+      </div>
+      <mat-icon class="text-green-500 ml-2">check_circle</mat-icon>
+    </div>
+  </div>
+
+  <div *ngIf="fileError" class="mb-4 p-3 bg-red-50 border border-red-200 rounded-lg text-sm text-red-700">{{ fileError }}</div>
+
+  <!-- ── Sprint 2: AI Pre-Scan Preview (shows what the AI would detect) ─── -->
+  <div class="cg-card cg-card--ai mb-6" style="padding:1.25rem 1.5rem;">
+    <div class="flex items-start gap-4">
+      <span class="w-10 h-10 rounded-xl flex items-center justify-center shrink-0"
+            style="background:var(--cg-grad-ai);box-shadow:var(--cg-glow-accent);">
+        <mat-icon style="color:#fff;font-size:20px;width:20px;height:20px;line-height:20px;">auto_awesome</mat-icon>
+      </span>
+      <div class="flex-1 min-w-0">
+        <div class="flex items-center gap-2 mb-1">
+          <span class="text-[10px] font-bold uppercase tracking-[0.12em]"
+                style="color:var(--cg-accent-2);">AI Pre-Scan</span>
+          <span class="text-[10px] px-1.5 py-0.5 rounded-full font-semibold"
+                style="background:var(--cg-accent-soft);color:var(--cg-accent-2);">
+            88% confident
+          </span>
+        </div>
+        <p class="font-semibold text-base" style="color:var(--cg-text-1);">
+          Detected: Data Processing Agreement (DPA)
+        </p>
+        <p class="text-sm mt-1" style="color:var(--cg-text-2);">
+          Looks like a contract between <strong>AgriCorp Biotech</strong> and <strong>MedCloud Solutions</strong>.
+          Recommended jurisdictions: <span class="font-semibold">GDPR + HIPAA</span>.
+        </p>
+        <div class="flex flex-wrap gap-2 mt-3">
+          <span class="px-2 py-0.5 rounded-md text-[10px] font-bold tracking-wider"
+                style="background:var(--cg-primary-soft);color:var(--cg-primary-2);border:1px solid rgba(99,102,241,0.3);">
+            GDPR
+          </span>
+          <span class="px-2 py-0.5 rounded-md text-[10px] font-bold tracking-wider"
+                style="background:var(--cg-primary-soft);color:var(--cg-primary-2);border:1px solid rgba(99,102,241,0.3);">
+            HIPAA
+          </span>
+          <span class="ml-auto text-[10px]" style="color:var(--cg-text-mute);">
+            Pre-scan runs locally · final analysis after upload
+          </span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Metadata form -->
+  <form [formGroup]="form" (ngSubmit)="onSubmit()" class="space-y-4 bg-white rounded-xl border border-slate-100 p-6">
+    <h2 class="text-base font-semibold text-slate-800 mb-4">Contract Details</h2>
+
+    <mat-form-field appearance="outline" class="w-full">
+      <mat-label>Contract Title</mat-label>
+      <mat-hint>Required</mat-hint>
+      <input matInput formControlName="title" placeholder="e.g. Master Services Agreement — Acme Corp"/>
+      <mat-error>Title is required</mat-error>
+    </mat-form-field>
+
+    <div class="grid grid-cols-2 gap-4">
+      <mat-form-field appearance="outline" class="w-full">
+        <mat-label>Vendor Name</mat-label>
+        <input matInput formControlName="vendor_name"/>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline" class="w-full">
+        <mat-label>Contract Type</mat-label>
+        <mat-select formControlName="contract_type">
+          <mat-option *ngFor="let t of contractTypes" [value]="t">{{ t | titlecase }}</mat-option>
+        </mat-select>
+      </mat-form-field>
+    </div>
+
+    <div class="grid grid-cols-2 gap-4">
+      <mat-form-field appearance="outline" class="w-full">
+        <mat-label>Effective Date</mat-label>
+        <input matInput [matDatepicker]="effPicker" formControlName="effective_date"/>
+        <mat-datepicker-toggle matSuffix [for]="effPicker"></mat-datepicker-toggle>
+        <mat-datepicker #effPicker></mat-datepicker>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline" class="w-full">
+        <mat-label>Expiry Date</mat-label>
+        <input matInput [matDatepicker]="expPicker" formControlName="expiry_date"/>
+        <mat-datepicker-toggle matSuffix [for]="expPicker"></mat-datepicker-toggle>
+        <mat-datepicker #expPicker></mat-datepicker>
+      </mat-form-field>
+    </div>
+
+    <mat-form-field appearance="outline" class="w-full">
+      <mat-label>Departments (comma-separated)</mat-label>
+      <input matInput formControlName="departments" placeholder="Legal, Finance, IT"/>
+    </mat-form-field>
+
+    <!-- AI processing indicator -->
+    <div *ngIf="uploading$ | async" class="bg-indigo-50 border border-indigo-200 rounded-lg p-4 flex items-center gap-3">
+      <div class="flex gap-1">
+        <span class="w-2 h-2 bg-indigo-500 rounded-full animate-bounce" style="animation-delay:0ms"></span>
+        <span class="w-2 h-2 bg-indigo-500 rounded-full animate-bounce" style="animation-delay:150ms"></span>
+        <span class="w-2 h-2 bg-indigo-500 rounded-full animate-bounce" style="animation-delay:300ms"></span>
+      </div>
+      <p class="text-sm text-indigo-700 font-medium">Analyzing contract clauses...</p>
+    </div>
+
+    <div class="flex gap-3 pt-2">
+      <button mat-flat-button color="primary" type="submit"
+        [disabled]="!selectedFile || form.invalid || (uploading$ | async)" class="flex-1 py-3">
+        <mat-progress-spinner *ngIf="uploading$ | async" mode="indeterminate" diameter="20" class="mr-2 inline-block"></mat-progress-spinner>
+        {{ (uploading$ | async) ? 'Analyzing Contract...' : 'Analyze Contract' }}
+      </button>
+      <button mat-stroked-button type="button" routerLink="/contracts" class="py-3">Cancel</button>
+    </div>
+  </form>
+</div>

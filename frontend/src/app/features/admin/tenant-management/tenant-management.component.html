@@ -1,0 +1,76 @@
+<div class="min-h-full bg-gray-50 p-6">
+  <div class="flex items-center justify-between mb-6">
+    <div>
+      <h1 class="text-2xl font-bold text-gray-900">Tenant Management</h1>
+      <p class="text-sm text-gray-500 mt-1">Oversee all organizations using ClauseGuard AI</p>
+    </div>
+  </div>
+
+  <!-- Search -->
+  <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-4 mb-6">
+    <mat-form-field appearance="outline" class="w-full max-w-sm">
+      <mat-label>Search tenants</mat-label>
+      <input matInput [(ngModel)]="searchTerm" placeholder="Organization name or domain...">
+      <mat-icon matSuffix>search</mat-icon>
+    </mat-form-field>
+  </div>
+
+  <app-skeleton *ngIf="loading" height="300px"></app-skeleton>
+
+  <div class="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden" *ngIf="!loading">
+    <table mat-table [dataSource]="filteredTenants" class="w-full">
+      <ng-container matColumnDef="name">
+        <th mat-header-cell *matHeaderCellDef class="text-gray-500 font-medium">Organization</th>
+        <td mat-cell *matCellDef="let t" class="font-semibold text-gray-900">{{ t.name }}</td>
+      </ng-container>
+
+      <ng-container matColumnDef="domain">
+        <th mat-header-cell *matHeaderCellDef class="text-gray-500 font-medium">Domain</th>
+        <td mat-cell *matCellDef="let t" class="text-gray-600 text-sm">{{ t.domain }}</td>
+      </ng-container>
+
+      <ng-container matColumnDef="plan">
+        <th mat-header-cell *matHeaderCellDef class="text-gray-500 font-medium">Plan</th>
+        <td mat-cell *matCellDef="let t">
+          <span class="px-2 py-0.5 rounded-full text-xs font-semibold" [ngClass]="getPlanClass(t.plan)">
+            {{ t.plan | titlecase }}
+          </span>
+        </td>
+      </ng-container>
+
+      <ng-container matColumnDef="usage">
+        <th mat-header-cell *matHeaderCellDef class="text-gray-500 font-medium">Contracts</th>
+        <td mat-cell *matCellDef="let t" class="text-sm text-gray-700">
+          {{ t.contract_count }} / {{ t.contract_quota }}
+          <app-compliance-meter [score]="getUsagePct(t)" class="mt-1 block w-24"></app-compliance-meter>
+        </td>
+      </ng-container>
+
+      <ng-container matColumnDef="users">
+        <th mat-header-cell *matHeaderCellDef class="text-gray-500 font-medium">Users</th>
+        <td mat-cell *matCellDef="let t" class="text-gray-600 text-sm">{{ t.user_count }}</td>
+      </ng-container>
+
+      <ng-container matColumnDef="status">
+        <th mat-header-cell *matHeaderCellDef class="text-gray-500 font-medium">Status</th>
+        <td mat-cell *matCellDef="let t">
+          <app-status-chip [status]="t.is_active ? 'active' : 'inactive'"></app-status-chip>
+        </td>
+      </ng-container>
+
+      <ng-container matColumnDef="created">
+        <th mat-header-cell *matHeaderCellDef class="text-gray-500 font-medium">Created</th>
+        <td mat-cell *matCellDef="let t" class="text-gray-500 text-xs">{{ formatDate(t.created_at) }}</td>
+      </ng-container>
+
+      <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+      <tr mat-row *matRowDef="let row; columns: displayedColumns;" class="hover:bg-gray-50 transition-colors"></tr>
+    </table>
+
+    <div *ngIf="filteredTenants.length === 0" class="text-center py-10 text-gray-400">
+      <mat-icon class="text-4xl mb-2">business_center</mat-icon>
+      <p class="text-sm">No tenants found</p>
+    </div>
+  </div>
+</div>
+

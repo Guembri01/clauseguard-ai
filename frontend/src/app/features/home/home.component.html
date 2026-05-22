@@ -1,0 +1,216 @@
+<div class="p-6 max-w-7xl mx-auto space-y-6">
+
+  <!-- ── Greeting ──────────────────────────────────────────────────────── -->
+  <div class="flex items-end justify-between flex-wrap gap-3">
+    <div>
+      <p class="text-xs font-semibold tracking-[0.12em] uppercase mb-1"
+         style="color:var(--cg-text-mute);">
+        {{ greeting }}
+      </p>
+      <h1 style="color:var(--cg-text-1);">
+        Hi {{ firstName$ | async }} 👋
+      </h1>
+      <p class="text-sm mt-1" style="color:var(--cg-text-3);">
+        Your portfolio at a glance.
+      </p>
+    </div>
+    <a routerLink="/contracts/upload"
+       class="inline-flex items-center gap-2 px-5 py-2.5 rounded-full no-underline transition-all"
+       style="background:var(--cg-primary);color:#fff;box-shadow:var(--cg-glow-primary);font-weight:600;font-size:0.875rem;"
+       onmouseover="this.style.transform='translateY(-1px)';this.style.background='var(--cg-primary-2)'"
+       onmouseout="this.style.transform='translateY(0)';this.style.background='var(--cg-primary)'">
+      <mat-icon style="font-size:18px;width:18px;height:18px;line-height:18px;">upload_file</mat-icon>
+      Upload Contract
+    </a>
+  </div>
+
+  <!-- ── Hero: Portfolio gauge + AI brief ─────────────────────────────── -->
+  <div *ngIf="summary"
+       class="cg-card cg-card--ai relative overflow-hidden p-0">
+    <div class="grid lg:grid-cols-[320px_1fr] gap-0">
+      <!-- Gauge side -->
+      <div class="flex flex-col items-center justify-center py-10 px-6 relative"
+           style="background:rgba(99,102,241,0.06);border-right:1px solid var(--cg-border);">
+        <div class="relative">
+          <app-compliance-score
+            [score]="summary.avg_compliance_score ?? 0"
+            [size]="200">
+          </app-compliance-score>
+        </div>
+        <p class="text-xs uppercase tracking-[0.15em] mt-4 font-semibold"
+           style="color:var(--cg-text-3);">
+          Portfolio Compliance
+        </p>
+        <div class="flex items-center gap-2 mt-3">
+          <span class="text-[10px] px-1.5 py-0.5 rounded font-bold tracking-wider uppercase"
+                style="background:rgba(244,63,94,0.15);color:var(--cg-critical);border:1px solid rgba(244,63,94,0.3);">
+            {{ summary.gap_severity_breakdown.critical }} crit
+          </span>
+          <span class="text-[10px] px-1.5 py-0.5 rounded font-bold tracking-wider uppercase"
+                style="background:rgba(251,146,60,0.15);color:var(--cg-high);border:1px solid rgba(251,146,60,0.3);">
+            {{ summary.gap_severity_breakdown.high }} high
+          </span>
+          <span class="text-[10px] px-1.5 py-0.5 rounded font-bold tracking-wider uppercase"
+                style="background:rgba(245,158,11,0.15);color:var(--cg-medium);border:1px solid rgba(245,158,11,0.3);">
+            {{ summary.gap_severity_breakdown.medium }} med
+          </span>
+          <span class="text-[10px] px-1.5 py-0.5 rounded font-bold tracking-wider uppercase"
+                style="background:rgba(52,211,153,0.15);color:var(--cg-low);border:1px solid rgba(52,211,153,0.3);">
+            {{ summary.gap_severity_breakdown.low }} low
+          </span>
+        </div>
+      </div>
+
+      <!-- AI brief side -->
+      <div class="p-8 flex flex-col justify-center relative z-10">
+        <div class="flex items-center gap-2 mb-3">
+          <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-bold tracking-[0.12em] uppercase"
+                style="background:var(--cg-grad-ai);color:#fff;box-shadow:var(--cg-glow-accent);">
+            <mat-icon style="font-size:12px;width:12px;height:12px;line-height:12px;">auto_awesome</mat-icon>
+            AI Brief
+          </span>
+          <span class="text-[10px]" style="color:var(--cg-text-mute);">
+            updated just now · gpt-4.1-mini
+          </span>
+        </div>
+        <h2 style="color:var(--cg-text-1);font-size:1.5rem;line-height:1.25;">
+          {{ aiBriefHeadline() }}
+        </h2>
+        <p class="mt-3 text-sm leading-relaxed" style="color:var(--cg-text-2);">
+          {{ aiBriefBody() }}
+        </p>
+        <div class="flex flex-wrap items-center gap-2 mt-5">
+          <button class="inline-flex items-center gap-2 px-4 py-2 rounded-full text-sm font-semibold transition-all"
+                  style="background:var(--cg-primary);color:#fff;border:none;cursor:pointer;"
+                  onmouseover="this.style.boxShadow='var(--cg-glow-primary)';this.style.transform='translateY(-1px)'"
+                  onmouseout="this.style.boxShadow='none';this.style.transform='translateY(0)'">
+            <mat-icon style="font-size:16px;width:16px;height:16px;line-height:16px;">task_alt</mat-icon>
+            Generate remediation tasks
+          </button>
+          <button class="inline-flex items-center gap-2 px-4 py-2 rounded-full text-sm font-semibold transition-all"
+                  style="background:transparent;color:var(--cg-text-1);border:1px solid var(--cg-border-strong);cursor:pointer;"
+                  onmouseover="this.style.borderColor='var(--cg-primary)';this.style.background='var(--cg-primary-soft)'"
+                  onmouseout="this.style.borderColor='var(--cg-border-strong)';this.style.background='transparent'">
+            <mat-icon style="font-size:16px;width:16px;height:16px;line-height:16px;">chat_bubble_outline</mat-icon>
+            Ask follow-up
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── Quick actions ────────────────────────────────────────────────── -->
+  <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+    <a *ngFor="let action of quickActions"
+       [routerLink]="action.route"
+       class="cg-card cg-card--interactive no-underline block group"
+       style="padding:1.25rem;">
+      <div class="w-11 h-11 rounded-xl flex items-center justify-center mb-3"
+           [style.background]="action.gradient"
+           style="box-shadow:var(--cg-shadow-md);">
+        <mat-icon class="text-white" style="font-size:20px;width:20px;height:20px;line-height:20px;">
+          {{ action.icon }}
+        </mat-icon>
+      </div>
+      <p class="font-semibold text-sm" style="color:var(--cg-text-1);">
+        {{ action.label }}
+      </p>
+      <p class="text-xs mt-0.5" style="color:var(--cg-text-3);">
+        {{ action.description }}
+      </p>
+    </a>
+  </div>
+
+  <!-- ── Two-column: Stats + Activity ─────────────────────────────────── -->
+  <div class="grid lg:grid-cols-3 gap-4">
+
+    <!-- Stat cards x 3 -->
+    <div class="cg-card" style="padding:1.25rem;">
+      <p class="text-[10px] uppercase tracking-[0.12em] font-semibold mb-2"
+         style="color:var(--cg-text-mute);">
+        Total Contracts
+      </p>
+      <div class="flex items-end gap-3">
+        <p class="text-3xl font-bold" style="color:var(--cg-text-1);font-family:var(--cg-font-display);">
+          {{ summary?.total_contracts ?? 0 }}
+        </p>
+        <span class="text-xs px-2 py-0.5 rounded-full font-semibold"
+              style="background:var(--cg-low-soft);color:var(--cg-low);">
+          +3 this month
+        </span>
+      </div>
+    </div>
+
+    <div class="cg-card" style="padding:1.25rem;">
+      <p class="text-[10px] uppercase tracking-[0.12em] font-semibold mb-2"
+         style="color:var(--cg-text-mute);">
+        Total Gaps
+      </p>
+      <div class="flex items-end gap-3">
+        <p class="text-3xl font-bold" style="color:var(--cg-text-1);font-family:var(--cg-font-display);">
+          {{ totalGaps }}
+        </p>
+        <span *ngIf="topCriticalCount > 0"
+              class="text-xs px-2 py-0.5 rounded-full font-semibold"
+              style="background:var(--cg-critical-soft);color:var(--cg-critical);">
+          {{ topCriticalCount }} critical
+        </span>
+      </div>
+    </div>
+
+    <div class="cg-card" style="padding:1.25rem;">
+      <p class="text-[10px] uppercase tracking-[0.12em] font-semibold mb-2"
+         style="color:var(--cg-text-mute);">
+        Voice Queries · Month
+      </p>
+      <div class="flex items-end gap-3">
+        <p class="text-3xl font-bold" style="color:var(--cg-text-1);font-family:var(--cg-font-display);">
+          12
+        </p>
+        <span class="text-xs px-2 py-0.5 rounded-full font-semibold"
+              style="background:var(--cg-accent-soft);color:var(--cg-accent-2);">
+          AI ready
+        </span>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ── Recent contracts list ────────────────────────────────────────── -->
+  <div class="cg-card" style="padding:1.25rem;">
+    <div class="flex items-center justify-between mb-4">
+      <div>
+        <h3 style="color:var(--cg-text-1);">Recent contracts</h3>
+        <p class="text-xs mt-1" style="color:var(--cg-text-3);">Latest activity in your portfolio.</p>
+      </div>
+      <a routerLink="/contracts"
+         class="text-sm font-semibold no-underline"
+         style="color:var(--cg-primary-2);">
+        View all →
+      </a>
+    </div>
+    <div class="space-y-2">
+      <a *ngFor="let c of (recentContracts$() | async)"
+         [routerLink]="['/contracts', c.id]"
+         class="flex items-center gap-4 p-3 rounded-lg no-underline transition-colors"
+         style="background:var(--cg-surface-2);border:1px solid var(--cg-border);"
+         onmouseover="this.style.background='var(--cg-surface-3)'"
+         onmouseout="this.style.background='var(--cg-surface-2)'">
+        <div class="flex-1 min-w-0">
+          <p class="font-semibold text-sm truncate" style="color:var(--cg-text-1);">
+            {{ c.title }}
+          </p>
+          <p class="text-xs truncate" style="color:var(--cg-text-3);">
+            {{ c.vendor_name || 'No vendor' }} · {{ c.created_at | date:'MMM d, y' }}
+          </p>
+        </div>
+        <app-status-chip [status]="c.status"></app-status-chip>
+        <app-compliance-score
+          *ngIf="c.compliance_score_avg !== null && c.compliance_score_avg !== undefined"
+          [score]="c.compliance_score_avg"
+          [size]="48">
+        </app-compliance-score>
+      </a>
+    </div>
+  </div>
+</div>
