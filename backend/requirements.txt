@@ -16,7 +16,7 @@ azure-ai-documentintelligence==1.0.0
 azure-storage-blob==12.22.0
 openai==1.50.0
 qdrant-client==1.9.1
-python-multipart==0.0.12
+python-multipart==0.0.31
 slowapi==0.1.9
 reportlab==4.2.2
 python-docx==1.1.2
